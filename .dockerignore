@@ -1,0 +1,26 @@
+# Environment variables
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# Documentation
+*.md
+*.pdf
+*.odt
+
+# Local files
+*.log

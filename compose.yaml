@@ -22,5 +22,24 @@ services:
       timeout: 5s
       retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: reservation-api:0.1.0
+    container_name: reservation-api
+    restart: unless-stopped
+
+    environment:
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}"
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      database:
+        condition: service_healthy
+
 volumes:
   postgres_data:
