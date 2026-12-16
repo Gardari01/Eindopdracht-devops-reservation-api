@@ -1,10 +1,10 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from app.services.reservation_service import periods_overlap, validate_reservation
 
-START = datetime(2030, 1, 15, 9, tzinfo=timezone.utc)
+START = datetime(2030, 1, 15, 9, tzinfo=UTC)
 END = START + timedelta(hours=1)
 
 
