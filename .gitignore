@@ -22,3 +22,6 @@ htmlcov/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Ruff
+.ruff_cache/

@@ -1,7 +1,7 @@
 """Create rooms and reservations."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "001"
 down_revision = None
