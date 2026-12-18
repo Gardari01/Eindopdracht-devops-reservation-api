@@ -1,4 +1,4 @@
-name: CI - Reservation API
+name: CI/CD - Reservation API
 
 on:
   push:
@@ -18,7 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16
@@ -37,7 +36,6 @@ jobs:
     env:
       DATABASE_URL: postgresql+psycopg://ci_user:ci_password@localhost:5432/reservations_test
       TEST_DATABASE_URL: postgresql+psycopg://ci_user:ci_password@localhost:5432/reservations_test
-
 
     steps:
       - name: Checkout repository
@@ -69,4 +67,47 @@ jobs:
           python -m alembic check
 
       - name: Build Docker image
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
         run: docker build -t reservation-api:${{ github.sha }} .
+
+  publish-image:
+    name: Publish Docker image to GHCR
+    needs: quality-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      IMAGE_NAME: ghcr.io/gardari01/reservation-api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Build versioned Docker image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            -t "$IMAGE_NAME:${{ github.sha }}" .
+
+      - name: Push Docker image to GHCR
+        run: docker push "$IMAGE_NAME:${{ github.sha }}"
+
+      - name: Logout from GitHub Container Registry
+        if: always()
+        run: docker logout ghcr.io
